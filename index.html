@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Air Force Law Quiz</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+        }
+
+        .quiz-box {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 10px;
+            width: 60%;
+            margin: auto;
+            margin-top: 20px;
+        }
+
+        .option {
+            display: block;
+            background: #eee;
+            margin: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #cfe2ff;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #timer {
+            font-size: 22px;
+            color: yellow;
+            margin-top: 10px;
+        }
+
+        .palette button {
+            padding: 5px 10px;
+            margin: 2px;
+            background: gray;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Air Force Law Quiz</h1>
+<div id="timer"></div>
+
+<div class="palette" id="palette"></div>
+
+<div class="quiz-box">
+    <h2 id="question"></h2>
+    <div id="options"></div>
+
+    <button onclick="prevQuestion()">Previous</button>
+    <button onclick="nextQuestion()">Next</button>
+    <button onclick="finishQuiz()">Finish</button>
+</div>
+
+<h2 id="result"></h2>
+
+<script>
+const quiz = [
+{q:"PAF Act is created specifically for:", o:["Army","Navy","Pakistan Air Force personnel","Police"], a:2},
+{q:"Air Force Law regulates:", o:["Only duties","Only rights","Rights, duties and powers","Only powers"], a:2},
+{q:"Air Force Law is a body of:", o:["Stories","Laws, rules and regulations","Poems","Notes"], a:1},
+{q:"Air Force Law helps in administration of:", o:["Civil matters","Service matters","Farming","Banking"], a:1},
+{q:"Air Force Law also relates to:", o:["Military justice system","School system","Banking system","Railway system"], a:0},
+{q:"Military discipline is ______ than civilian discipline.", o:["Easier","Same","Stricter","None"], a:2},
+{q:"Regulations for Army are used with:", o:["Army Act","PAF Act","Naval Act","Civil Act"], a:0},
+{q:"Naval discipline is controlled by:", o:["Army Act","Naval Ordinance","PAF Act","Civil Law"], a:1},
+{q:"Air Force discipline is controlled by:", o:["Army Regulations","Naval Ordinance","PAF Act Rules and Regulations","Civil Law"], a:2},
+{q:"The objective of Air Force Law is ______ fold.", o:["One","Two","Three","Four"], a:1},
+{q:"Maintenance of discipline is related to:", o:["Civil law","Air Force Law","Business law","Tax law"], a:1},
+{q:"Enrolment, discharge and retirement are:", o:["Discipline matters","Administrative matters","Civil matters","Criminal matters"], a:1},
+{q:"Air Force Law includes provisions of:", o:["Discipline only","Administration only","Both discipline and administration","None"], a:2},
+{q:"In practice Air Force Law usually refers to:", o:["Administrative provisions","Discipline provisions","Banking provisions","Education provisions"], a:1},
+{q:"Dual liability means:", o:["Two salaries","Two laws","Two ranks","Two jobs"], a:1},
+{q:"Armed forces members are subject to:", o:["Only military law","Only civil law","Both civil and military law","None"], a:2},
+{q:"As citizens, Air Force personnel follow:", o:["Military law","Civil law","Air Force Act only","None"], a:1},
+{q:"Air Force Law includes:", o:["PAF Act","Rules","Usages of service","All of these"], a:3},
+{q:"Air Force history started about ______ years back from ballooning.", o:["50","100","150","200"], a:2},
+{q:"First powered airplane flight happened in:", o:["1903","1918","1947","1953"], a:0},
+{q:"RAF stands for:", o:["Royal Army Force","Royal Air Force","Rapid Air Force","Royal Aviation Force"], a:1},
+{q:"RAF became independent service in:", o:["1903","1918","1933","1947"], a:1},
+{q:"Skeene Committee was formed to establish:", o:["Navy","Army","Independent Air Force","Police"], a:2},
+{q:"Indian Legislature had ______ options for Air Force law.", o:["One","Two","Three","Four"], a:1},
+{q:"One option was to adopt:", o:["Army Act","British Air Force Act","Civil Act","Naval Act"], a:1},
+{q:"Second option was to make law like:", o:["Indian Army Act 1911","Civil law","Naval Ordinance","Police Act"], a:0},
+{q:"Indian Air Force Act was passed in:", o:["1911","1926","1932","1947"], a:2},
+{q:"Indian Air Force Act came into force in:", o:["1 April 1933","14 Aug 1947","23 March 1958","1918"], a:0},
+{q:"Royal Pakistan Air Force started on:", o:["14 Aug 1947","23 March 1958","1933","1953"], a:0},
+{q:"New PAF law was needed after:", o:["War","Independence","Election","Revolution"], a:1},
+{q:"PAF Act bill was based on:", o:["Pakistan Army Act 1952","British Act","Civil Law","Police Act"], a:0},
+{q:"PAF Act passed by:", o:["Parliament","Constituent Assembly of Pakistan","Army","Navy"], a:1},
+{q:"PAF Act Rules were made by:", o:["Army","Navy","Federal Government","Police"], a:2},
+{q:"Authority of rules was under Section:", o:["101","202","303","404"], a:1},
+{q:"PAF Act implemented on:", o:["14 Aug 1947","23 March 1958","1953","1933"], a:1},
+{q:"Officers are subject to PAF Act under Section:", o:["1","2","3","4"], a:1},
+{q:"Which of the following is subject to PAF Act?", o:["Officers","Airmen","Warrant Officers","All of these"], a:3},
+{q:"Reserve list persons are subject when:", o:["On leave","Called for duty","Sleeping","Traveling"], a:1},
+{q:"Army/Navy personnel seconded to PAF are:", o:["Not subject","Subject to PAF Act","Only civil law","None"], a:1},
+{q:"PAF civilian employees are subject when on:", o:["Active service","Line of march","Frontier post","All of these"], a:3},
+{q:"Civilians are subject if they seduce Air Force person from:", o:["Job","Duty","School","Home"], a:1},
+{q:"Official Secrets Act mentioned year:", o:["1911","1923","1932","1953"], a:1}
+];
+
+let index = 0;
+let answers = new Array(quiz.length).fill(null);
+
+// total time
+let totalTime = quiz.length * 60 + 600;
+
+function loadPalette(){
+    let paletteHTML="";
+    for(let i=0;i<quiz.length;i++){
+        paletteHTML += `<button onclick="jumpQuestion(${i})">${i+1}</button>`;
+    }
+    document.getElementById("palette").innerHTML = paletteHTML;
+}
+
+function loadQuestion(){
+    document.getElementById("question").innerText = quiz[index].q;
+
+    let optionsHTML="";
+    quiz[index].o.forEach((opt,i)=>{
+        let color = answers[index] === i ? "style='background:#a5d6a7'" : "";
+        optionsHTML += `<div class="option" ${color} onclick="selectOption(${i})">${opt}</div>`;
+    });
+
+    document.getElementById("options").innerHTML = optionsHTML;
+}
+
+function selectOption(i){
+    answers[index] = i;
+    loadQuestion();
+}
+
+function nextQuestion(){
+    if(index < quiz.length-1){
+        index++;
+        loadQuestion();
+    }
+}
+
+function prevQuestion(){
+    if(index > 0){
+        index--;
+        loadQuestion();
+    }
+}
+
+function jumpQuestion(i){
+    index = i;
+    loadQuestion();
+}
+
+function startTimer(){
+    let timer = setInterval(()=>{
+        totalTime--;
+        let minutes = Math.floor(totalTime/60);
+        let seconds = totalTime % 60;
+
+        document.getElementById("timer").innerText =
+            "Time Left: " + minutes + ":" + (seconds<10?"0":"") + seconds;
+
+        if(totalTime <= 0){
+            clearInterval(timer);
+            finishQuiz();
+        }
+    },1000);
+}
+
+function finishQuiz(){
+    let score = 0;
+    quiz.forEach((q,i)=>{
+        if(answers[i] === q.a){
+            score++;
+        }
+    });
+
+    document.querySelector(".quiz-box").style.display="none";
+    document.getElementById("palette").style.display="none";
+    document.getElementById("result").innerText =
+        "Quiz Finished! Your Score: " + score + "/" + quiz.length;
+}
+
+loadPalette();
+loadQuestion();
+startTimer();
+</script>
+
+</body>
+</html>
